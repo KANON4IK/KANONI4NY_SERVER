@@ -25,7 +25,6 @@
       line-height: 1.5;
       overflow-x: hidden;
     }
-    /* Холст для живых обоев с молниями */
     #lightning-bg {
       position: fixed;
       inset: 0;
@@ -52,7 +51,7 @@
     nav { display: flex; gap: 18px; flex-wrap: wrap; }
     nav a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
     nav a:hover { color: #ffffff; }
-    .hero, .card {
+    .hero, .card, .player-card {
       background: var(--card);
       border: 1px solid var(--border);
       backdrop-filter: blur(12px);
@@ -89,6 +88,62 @@
       font-size: 26px; font-weight: 800; color: #e9d5ff; margin-top: 6px;
       text-shadow: 0 0 14px var(--accent-glow);
     }
+
+    /* Карточки игроков */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .player-card {
+      border-radius: 14px;
+      padding: 18px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .player-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(192, 132, 252, 0.65);
+    }
+    .player-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .player-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      image-rendering: pixelated;
+    }
+    .player-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f5f3ff;
+    }
+    .player-status {
+      display: inline-block;
+      font-size: 12px;
+      margin-top: 2px;
+      color: var(--muted);
+    }
+    .player-status.online { color: #34d399; }
+    .player-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .p-stat {
+      background: var(--card-2);
+      border: 1px solid rgba(168, 85, 247, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .p-stat-label { font-size: 11px; color: var(--muted); }
+    .p-stat-val { font-size: 15px; font-weight: 700; color: #e9d5ff; margin-top: 2px; }
+
     footer {
       margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -103,6 +158,7 @@
       <div class="logo">MYCRAFT</div>
       <nav>
         <a href="#stats">Статистика</a>
+        <a href="#players">Игроки</a>
       </nav>
     </header>
 
@@ -124,6 +180,11 @@
         <div class="card"><div class="label">Рекорд онлайна</div><div class="val" id="stat-peak">2</div></div>
         <div class="card"><div class="label">Средний TPS</div><div class="val" id="stat-tps">20.00</div></div>
       </div>
+    </section>
+
+    <section id="players">
+      <h2>Игроки сервера</h2>
+      <div class="players-grid" id="players-list"></div>
     </section>
 
     <footer>
@@ -202,74 +263,5 @@
       ctx.clearRect(0, 0, w, h);
       drawBackgroundGlow(t);
 
-      // Лёгкая вспышка неба при ударе молнии
       if (flashAlpha > 0.002) {
-        ctx.fillStyle = `rgba(192, 132, 252, ${flashAlpha})`;
-        ctx.fillRect(0, 0, w, h);
-        flashAlpha *= 0.88;
-      }
-
-      // Отрисовка молний
-      for (let i = bolts.length - 1; i >= 0; i--) {
-        const b = bolts[i];
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(b.points[0].x, b.points[0].y);
-        for (let j = 1; j < b.points.length; j++) {
-          ctx.lineTo(b.points[j].x, b.points[j].y);
-        }
-        ctx.strokeStyle = `rgba(233, 213, 255, ${b.alpha})`;
-        ctx.lineWidth = b.width;
-        ctx.shadowColor = "#a855f7";
-        ctx.shadowBlur = 18;
-        ctx.stroke();
-        ctx.restore();
-
-        b.alpha -= 0.025;
-        if (b.alpha <= 0) bolts.splice(i, 1);
-      }
-
-      nextBoltTime -= dt;
-      if (nextBoltTime <= 0) {
-        spawnLightning();
-        nextBoltTime = 1400 + Math.random() * 2600;
-      }
-
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-
-    // ===== Копирование IP и статистика Plan =====
-    const IP = "92.119.158.115:29345";
-    const PLAN_URL = "http://92.119.158.115:8804"; // Замени на свой адрес Plan без слэша на конце
-    const SERVER_NAME = "Server 1";
-
-    document.getElementById("copy-btn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(IP);
-        document.getElementById("toast").textContent = "IP скопирован в буфер обмена!";
-      } catch {
-        document.getElementById("toast").textContent = "Скопируйте вручную: " + IP;
-      }
-    });
-
-    async function loadPlanStats() {
-      try {
-        const url = `${PLAN_URL}/v1/serverOverview?server=${encodeURIComponent(SERVER_NAME)}`;
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const data = await res.json();
-        const n = data.numbers || {};
-        const w = data.last_7_days || {};
-        if (n.online_players != null) document.getElementById("stat-online").textContent = n.online_players;
-        if (n.total_players != null) document.getElementById("stat-total").textContent = n.total_players;
-        if (n.all_time_peak_players != null) document.getElementById("stat-peak").textContent = n.all_time_peak_players;
-        if (w.average_tps != null) document.getElementById("stat-tps").textContent = w.average_tps;
-      } catch (_) {}
-    }
-
-    loadPlanStats();
-    setInterval(loadPlanStats, 30000);
-  </script>
-</body>
-</html>
+        ctx.fillStyle = `rgba(192,
