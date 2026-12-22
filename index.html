@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYCRAFT — Minecraft сервер</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --card-2: #13161c;
+      --border: #2a2f3a;
+      --accent: #10b981;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .logo { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: var(--accent); }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    nav a:hover { color: var(--text); }
+    .hero {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; margin-bottom: 28px;
+    }
+    .ip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+    .ip-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-family: ui-monospace, monospace; font-size: 15px;
+    }
+    button {
+      background: var(--accent); color: #06130d; border: 0; border-radius: 10px;
+      padding: 11px 18px; font-weight: 700; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    .toast { color: var(--accent); font-size: 13px; min-height: 20px; }
+    h2 { margin: 36px 0 14px; font-size: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .label { color: var(--muted); font-size: 13px; }
+    .val { font-size: 26px; font-weight: 800; color: var(--accent); margin-top: 6px; }
+    .price { font-size: 22px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    footer {
+      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">MYCRAFT</div>
+      <nav>
+        <a href="#stats">Статистика</a>
+        <a href="#donate">Донат</a>
+        <a href="#rules">Правила</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1 style="margin:0 0 8px;font-size:32px;">Сервер Minecraft</h1>
+      <p style="margin:0;color:var(--muted);">Заходи на выживание — стабильный TPS, живое комьюнити и удобный старт.</p>
+      <div class="ip-row">
+        <div class="ip-box" id="server-ip">92.119.158.115:29345</div>
+        <button type="button" id="copy-btn">Скопировать IP</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <section id="stats">
+      <h2>Статистика (Plan)</h2>
+      <div class="grid">
+        <div class="card"><div class="label">Игроки онлайн</div><div class="val" id="stat-online">1</div></div>
+        <div class="card"><div class="label">Всего игроков</div><div class="val" id="stat-total">2</div></div>
+        <div class="card"><div class="label">Рекорд онлайна</div><div class="val" id="stat-peak">2</div></div>
+        <div class="card"><div class="label">Средний TPS</div><div class="val" id="stat-tps">20.00</div></div>
+      </div>
+    </section>
+
+    <section id="donate">
+      <h2>Привилегии</h2>
+      <div class="grid">
+        <div class="card">
+          <strong>VIP</strong>
+          <div class="price">99 ₽</div>
+          <ul><li>Префикс [VIP]</li><li>Доступ к /hat и /enderchest</li></ul>
+        </div>
+        <div class="card">
+          <strong>Premium</strong>
+          <div class="price">249 ₽</div>
+          <ul><li>Префикс [Premium]</li><li>Больше точек дома</li></ul>
+        </div>
+        <div class="card">
+          <strong>Legend</strong>
+          <div class="price">499 ₽</div>
+          <ul><li>Префикс [Legend]</li><li>Кейсы и эффекты</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2>Правила сервера</h2>
+      <div class="card">
+        <ul>
+          <li>Запрещены читы, X-Ray и дюпы.</li>
+          <li>Уважайте игроков и администрацию в чате.</li>
+          <li>Не создавайте лаг-машины и перегруженные фермы.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>MYCRAFT • 92.119.158.115:29345</span>
+      <span>Статистика подтягивается из Plan при доступном API</span>
+    </footer>
+  </div>
+
+  <script>
+    const IP = "92.119.158.115:29345";
+    const PLAN_URL = "http://92.119.158.115:8804"; // Замени на свой адрес Plan без слэша на конце
+    const SERVER_NAME = "Server 1";
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(IP);
+        document.getElementById("toast").textContent = "IP скопирован в буфер обмена!";
+      } catch {
+        document.getElementById("toast").textContent = "Скопируйте вручную: " + IP;
+      }
+    });
+
+    async function loadPlanStats() {
+      try {
+        const url = `${PLAN_URL}/v1/serverOverview?server=${encodeURIComponent(SERVER_NAME)}`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const n = data.numbers || {};
+        const w = data.last_7_days || {};
+        if (n.online_players != null) document.getElementById("stat-online").textContent = n.online_players;
+        if (n.total_players != null) document.getElementById("stat-total").textContent = n.total_players;
+        if (n.all_time_peak_players != null) document.getElementById("stat-peak").textContent = n.all_time_peak_players;
+        if (w.average_tps != null) document.getElementById("stat-tps").textContent = w.average_tps;
+      } catch (_) {}
+    }
+
+    loadPlanStats();
+    setInterval(loadPlanStats, 30000);
+  </script>
+</body>
+</html>
