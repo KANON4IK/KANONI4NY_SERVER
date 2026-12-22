@@ -1,0 +1,48 @@
+name: Sync Plan stats
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Plan JSON
+        env:
+          PLAN_BASE: "http://92.119.158.115:8804"
+          SERVER_NAME: "Plan"
+          PLAN_USER: ${{ secrets.PLAN_USER }}
+          PLAN_PASS: ${{ secrets.PLAN_PASS }}
+        run: |
+          set -e
+          AUTH_ARGS=()
+          if [ -n "$PLAN_USER" ] && [ -n "$PLAN_PASS" ]; then
+            AUTH_ARGS=(-u "$PLAN_USER:$PLAN_PASS")
+          fi
+
+          curl -fsSL "${AUTH_ARGS[@]}" \
+            "${PLAN_BASE}/v1/serverOverview?server=${SERVER_NAME// /%20}" \
+            -o overview.json
+
+          curl -fsSL "${AUTH_ARGS[@]}" \
+            "${PLAN_BASE}/v1/playersTable?server=${SERVER_NAME// /%20}" \
+            -o players.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add overview.json players.json
+          if git diff --staged --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: sync Plan stats"
+          git push
