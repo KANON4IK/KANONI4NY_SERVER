@@ -1,1 +1,8 @@
-
+{
+  "server": "Plan",
+  "ip": "92.119.158.115:29345",
+  "online": 0,
+  "totalPlayers": 2,
+  "updatedAt": "2026-12-22T01:45:30.523352+00:00",
+  "source": "log.txt"
+}
