@@ -58,11 +58,7 @@
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
     }
-    .hero {
-      border-radius: 16px;
-      padding: 30px;
-      margin-bottom: 28px;
-    }
+    .hero { border-radius: 16px; padding: 30px; margin-bottom: 28px; }
     .ip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 10px; }
     .ip-box {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
@@ -77,10 +73,7 @@
     }
     button:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .toast { color: #d8b4fe; font-size: 13px; min-height: 20px; }
-    h2 {
-      margin: 36px 0 14px; font-size: 20px;
-      text-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
-    }
+    h2 { margin: 36px 0 14px; font-size: 20px; text-shadow: 0 0 12px rgba(168, 85, 247, 0.3); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .card { border-radius: 14px; padding: 18px; }
     .label { color: var(--muted); font-size: 13px; }
@@ -88,8 +81,6 @@
       font-size: 26px; font-weight: 800; color: #e9d5ff; margin-top: 6px;
       text-shadow: 0 0 14px var(--accent-glow);
     }
-
-    /* Карточки игроков */
     .players-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -100,50 +91,23 @@
       padding: 18px;
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .player-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(192, 132, 252, 0.65);
-    }
-    .player-head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
+    .player-card:hover { transform: translateY(-2px); border-color: rgba(192, 132, 252, 0.65); }
+    .player-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
     .player-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      image-rendering: pixelated;
+      width: 48px; height: 48px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); image-rendering: pixelated;
     }
-    .player-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: #f5f3ff;
-    }
-    .player-status {
-      display: inline-block;
-      font-size: 12px;
-      margin-top: 2px;
-      color: var(--muted);
-    }
+    .player-name { font-size: 17px; font-weight: 700; color: #f5f3ff; }
+    .player-status { display: inline-block; font-size: 12px; margin-top: 2px; color: var(--muted); }
     .player-status.online { color: #34d399; }
-    .player-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .p-stat {
-      background: var(--card-2);
-      border: 1px solid rgba(168, 85, 247, 0.16);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--card-2); border: 1px solid rgba(168, 85, 247, 0.16);
+      border-radius: 10px; padding: 10px 12px;
     }
     .p-stat-label { font-size: 11px; color: var(--muted); }
     .p-stat-val { font-size: 15px; font-weight: 700; color: #e9d5ff; margin-top: 2px; }
-
+    .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
     footer {
       margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -185,6 +149,7 @@
     <section id="players">
       <h2>Игроки сервера</h2>
       <div class="players-grid" id="players-list"></div>
+      <div class="note" id="players-note"></div>
     </section>
 
     <footer>
@@ -194,10 +159,9 @@
   </div>
 
   <script>
-    // ===== Живые фиолетовые обои с молниями =====
     const canvas = document.getElementById("lightning-bg");
     const ctx = canvas.getContext("2d");
-    let w, h;
+    let w = 0, h = 0;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -211,8 +175,7 @@
 
     function createBolt(startX, startY, endY, branches = true) {
       const points = [{ x: startX, y: startY }];
-      let x = startX;
-      let y = startY;
+      let x = startX, y = startY;
       while (y < endY) {
         x += (Math.random() - 0.5) * 44;
         y += Math.random() * 26 + 12;
@@ -226,42 +189,65 @@
     }
 
     function spawnLightning() {
-      const startX = Math.random() * w;
-      const pts = createBolt(startX, 0, h * (0.55 + Math.random() * 0.4), true);
-      bolts.push({ points: pts, alpha: 1, width: 2.6 });
+      bolts.push({ points: createBolt(Math.random() * w, 0, h * (0.55 + Math.random() * 0.4), true), alpha: 1, width: 2.6 });
       flashAlpha = 0.22;
     }
 
     function drawBackgroundGlow(t) {
-      const g1 = ctx.createRadialGradient(
-        w * (0.3 + Math.sin(t * 0.0003) * 0.1), h * 0.25, 20,
-        w * 0.3, h * 0.25, Math.max(w, h) * 0.6
-      );
+      const g1 = ctx.createRadialGradient(w * (0.3 + Math.sin(t * 0.0003) * 0.1), h * 0.25, 20, w * 0.3, h * 0.25, Math.max(w, h) * 0.6);
       g1.addColorStop(0, "rgba(139, 92, 246, 0.22)");
       g1.addColorStop(1, "rgba(7, 3, 14, 0)");
-
-      const g2 = ctx.createRadialGradient(
-        w * (0.75 + Math.cos(t * 0.00025) * 0.1), h * 0.75, 20,
-        w * 0.75, h * 0.75, Math.max(w, h) * 0.55
-      );
+      const g2 = ctx.createRadialGradient(w * (0.75 + Math.cos(t * 0.00025) * 0.1), h * 0.75, 20, w * 0.75, h * 0.75, Math.max(w, h) * 0.55);
       g2.addColorStop(0, "rgba(192, 132, 252, 0.16)");
       g2.addColorStop(1, "rgba(7, 3, 14, 0)");
-
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
     }
 
-    let nextBoltTime = 1200;
-    let lastTime = 0;
-
+    let nextBoltTime = 1200, lastTime = 0;
     function animate(t) {
-      const dt = t - lastTime;
+      const dt = lastTime ? t - lastTime : 16;
       lastTime = t;
-
       ctx.clearRect(0, 0, w, h);
       drawBackgroundGlow(t);
-
       if (flashAlpha > 0.002) {
-        ctx.fillStyle = `rgba(192,
+        ctx.fillStyle = `rgba(192, 132, 252, ${flashAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+        flashAlpha *= 0.88;
+      }
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(b.points[0].x, b.points[0].y);
+        for (let j = 1; j < b.points.length; j++) ctx.lineTo(b.points[j].x, b.points[j].y);
+        ctx.strokeStyle = `rgba(233, 213, 255, ${b.alpha})`;
+        ctx.lineWidth = b.width;
+        ctx.shadowColor = "#a855f7";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+        b.alpha -= 0.025;
+        if (b.alpha <= 0) bolts.splice(i, 1);
+      }
+      nextBoltTime -= dt;
+      if (nextBoltTime <= 0) {
+        spawnLightning();
+        nextBoltTime = 1400 + Math.random() * 2600;
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    const IP = "92.119.158.115:29345";
+    const PLAN_URL = "http://92.119.158.115:8804";
+    const SERVER_NAME = "Server 1";
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(IP);
+        document.getElementById("toast").textContent = "IP скопирован в буфер обмена!";
+      } catch {
+        document.getElementById("toast").textContent = "Скопируйте вручную: " + IP;
+      }
+    });
