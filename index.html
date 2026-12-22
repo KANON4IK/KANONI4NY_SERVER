@@ -3,12 +3,17 @@
     const copyBtn = document.getElementById("copy-btn");
     const toastEl = document.getElementById("toast");
 
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(value);
+    }
+
     copyBtn?.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(IP);
-        toastEl.textContent = "IP скопирован в буфер обмена";
+        if (toastEl) toastEl.textContent = "IP скопирован в буфер обмена";
       } catch {
-        toastEl.textContent = "Не удалось скопировать IP";
+        if (toastEl) toastEl.textContent = "Не удалось скопировать IP";
       }
     });
 
@@ -34,19 +39,19 @@
         ? Number(overview.tps).toFixed(2)
         : "—";
 
-      document.getElementById("stat-online").textContent = String(onlineCount);
-      document.getElementById("stat-total").textContent = String(totalCount);
-      document.getElementById("stat-peak").textContent = String(peakCount);
-      document.getElementById("stat-tps").textContent = tpsVal;
+      setText("stat-online", onlineCount);
+      setText("stat-total", totalCount);
+      setText("stat-peak", peakCount);
+      setText("stat-tps", tpsVal);
     }
 
     function renderPlayers(players) {
       const list = document.getElementById("players-list");
-      const note = document.getElementById("players-note");
+      if (!list) return;
       list.replaceChildren();
 
       if (!Array.isArray(players) || players.length === 0) {
-        note.textContent = "Игроки в players.json пока не найдены.";
+        setText("players-note", "Игроки в players.json пока не найдены.");
         return;
       }
 
@@ -114,7 +119,6 @@
     }
 
     async function loadStats() {
-      const note = document.getElementById("players-note");
       const v = Date.now();
       try {
         const [ovRes, plRes] = await Promise.all([
@@ -127,7 +131,7 @@
         const overview = ovRes.ok ? await ovRes.json() : null;
 
         if (!Array.isArray(players) || players.length === 0) {
-          note.textContent = "players.json пуст — показаны базовые карточки из разметки.";
+          setText("players-note", "players.json пуст — показаны базовые карточки из разметки.");
           return;
         }
 
@@ -137,12 +141,16 @@
         const updated = overview?.updatedAt
           ? new Date(overview.updatedAt).toLocaleString("ru-RU")
           : "только что";
-        note.textContent = `Данные обновлены из JSON (${updated}).`;
+        setText("players-note", `Данные обновлены из JSON (${updated}).`);
       } catch (err) {
-        note.textContent = "Не удалось загрузить JSON — показаны базовые карточки.";
+        setText("players-note", "Не удалось загрузить JSON — показаны базовые карточки.");
         console.error(err);
       }
     }
 
-    loadStats();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", loadStats, { once: true });
+    } else {
+      loadStats();
+    }
   </script>
