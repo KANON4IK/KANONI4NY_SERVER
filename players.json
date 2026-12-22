@@ -1,1 +1,14 @@
-
+[
+  {
+    "name": "KANON",
+    "uuid": "0b55fb50-cc5e-39d8-90fb-15153163f159",
+    "online": false,
+    "lastSeen": null
+  },
+  {
+    "name": "KAN",
+    "uuid": "03104586-7627-3f6c-a65b-2d1642a31f22",
+    "online": false,
+    "lastSeen": null
+  }
+]
