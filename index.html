@@ -83,3 +83,193 @@
       text-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
     }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card { border-radius: 14px; padding: 18px; }
+    .label { color: var(--muted); font-size: 13px; }
+    .val {
+      font-size: 26px; font-weight: 800; color: #e9d5ff; margin-top: 6px;
+      text-shadow: 0 0 14px var(--accent-glow);
+    }
+    footer {
+      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="lightning-bg"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="logo">MYCRAFT</div>
+      <nav>
+        <a href="#stats">Статистика</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1 style="margin:0 0 8px;font-size:32px;">Сервер Minecraft</h1>
+      <p style="margin:0;color:var(--muted);">Заходи на выживание — стабильный TPS, живое комьюнити и удобный старт.</p>
+      <div class="ip-row">
+        <div class="ip-box" id="server-ip">92.119.158.115:29345</div>
+        <button type="button" id="copy-btn">Скопировать IP</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <section id="stats">
+      <h2>Статистика (Plan)</h2>
+      <div class="grid">
+        <div class="card"><div class="label">Игроки онлайн</div><div class="val" id="stat-online">1</div></div>
+        <div class="card"><div class="label">Всего игроков</div><div class="val" id="stat-total">2</div></div>
+        <div class="card"><div class="label">Рекорд онлайна</div><div class="val" id="stat-peak">2</div></div>
+        <div class="card"><div class="label">Средний TPS</div><div class="val" id="stat-tps">20.00</div></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>MYCRAFT • 92.119.158.115:29345</span>
+      <span>Статистика подтягивается из Plan при доступном API</span>
+    </footer>
+  </div>
+
+  <script>
+    // ===== Живые фиолетовые обои с молниями =====
+    const canvas = document.getElementById("lightning-bg");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const bolts = [];
+    let flashAlpha = 0;
+
+    function createBolt(startX, startY, endY, branches = true) {
+      const points = [{ x: startX, y: startY }];
+      let x = startX;
+      let y = startY;
+      while (y < endY) {
+        x += (Math.random() - 0.5) * 44;
+        y += Math.random() * 26 + 12;
+        points.push({ x, y });
+        if (branches && Math.random() < 0.14) {
+          const branch = createBolt(x, y, y + Math.random() * 140 + 60, false);
+          bolts.push({ points: branch, alpha: 0.75, width: 1.2 });
+        }
+      }
+      return points;
+    }
+
+    function spawnLightning() {
+      const startX = Math.random() * w;
+      const pts = createBolt(startX, 0, h * (0.55 + Math.random() * 0.4), true);
+      bolts.push({ points: pts, alpha: 1, width: 2.6 });
+      flashAlpha = 0.22;
+    }
+
+    function drawBackgroundGlow(t) {
+      const g1 = ctx.createRadialGradient(
+        w * (0.3 + Math.sin(t * 0.0003) * 0.1), h * 0.25, 20,
+        w * 0.3, h * 0.25, Math.max(w, h) * 0.6
+      );
+      g1.addColorStop(0, "rgba(139, 92, 246, 0.22)");
+      g1.addColorStop(1, "rgba(7, 3, 14, 0)");
+
+      const g2 = ctx.createRadialGradient(
+        w * (0.75 + Math.cos(t * 0.00025) * 0.1), h * 0.75, 20,
+        w * 0.75, h * 0.75, Math.max(w, h) * 0.55
+      );
+      g2.addColorStop(0, "rgba(192, 132, 252, 0.16)");
+      g2.addColorStop(1, "rgba(7, 3, 14, 0)");
+
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    let nextBoltTime = 1200;
+    let lastTime = 0;
+
+    function animate(t) {
+      const dt = t - lastTime;
+      lastTime = t;
+
+      ctx.clearRect(0, 0, w, h);
+      drawBackgroundGlow(t);
+
+      // Лёгкая вспышка неба при ударе молнии
+      if (flashAlpha > 0.002) {
+        ctx.fillStyle = `rgba(192, 132, 252, ${flashAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+        flashAlpha *= 0.88;
+      }
+
+      // Отрисовка молний
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(b.points[0].x, b.points[0].y);
+        for (let j = 1; j < b.points.length; j++) {
+          ctx.lineTo(b.points[j].x, b.points[j].y);
+        }
+        ctx.strokeStyle = `rgba(233, 213, 255, ${b.alpha})`;
+        ctx.lineWidth = b.width;
+        ctx.shadowColor = "#a855f7";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+
+        b.alpha -= 0.025;
+        if (b.alpha <= 0) bolts.splice(i, 1);
+      }
+
+      nextBoltTime -= dt;
+      if (nextBoltTime <= 0) {
+        spawnLightning();
+        nextBoltTime = 1400 + Math.random() * 2600;
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // ===== Копирование IP и статистика Plan =====
+    const IP = "92.119.158.115:29345";
+    const PLAN_URL = "http://92.119.158.115:8804"; // Замени на свой адрес Plan без слэша на конце
+    const SERVER_NAME = "Server 1";
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(IP);
+        document.getElementById("toast").textContent = "IP скопирован в буфер обмена!";
+      } catch {
+        document.getElementById("toast").textContent = "Скопируйте вручную: " + IP;
+      }
+    });
+
+    async function loadPlanStats() {
+      try {
+        const url = `${PLAN_URL}/v1/serverOverview?server=${encodeURIComponent(SERVER_NAME)}`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const n = data.numbers || {};
+        const w = data.last_7_days || {};
+        if (n.online_players != null) document.getElementById("stat-online").textContent = n.online_players;
+        if (n.total_players != null) document.getElementById("stat-total").textContent = n.total_players;
+        if (n.all_time_peak_players != null) document.getElementById("stat-peak").textContent = n.all_time_peak_players;
+        if (w.average_tps != null) document.getElementById("stat-tps").textContent = w.average_tps;
+      } catch (_) {}
+    }
+
+    loadPlanStats();
+    setInterval(loadPlanStats, 30000);
+  </script>
+</body>
+</html>
